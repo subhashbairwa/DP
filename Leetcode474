@@ -1,0 +1,39 @@
+class Solution {
+public:
+    vector<vector<vector<int>>> memo;
+
+    pair<int,int> zeroes_ones(string &str) {
+        int zeroes = 0, ones = 0;
+        for(char &c : str) {
+            if(c == '0') zeroes++;
+            else ones++;
+        }
+        return {zeroes, ones};
+    }
+
+    int dfs(vector<pair<int,int>>& counts, int index, int m, int n) {
+        if(index == counts.size()) return 0;
+        if(memo[index][m][n] != -1) return memo[index][m][n];
+
+        int zeroes = counts[index].first;   // ✅ fixed
+        int ones   = counts[index].second;  // ✅ fixed
+
+        int skip = dfs(counts, index + 1, m, n);
+        int take = 0;
+        if(zeroes <= m && ones <= n) {
+            take = 1 + dfs(counts, index + 1, m - zeroes, n - ones);
+        }
+
+        return memo[index][m][n] = max(skip, take);
+    }
+
+    int findMaxForm(vector<string>& strs, int m, int n) {
+        int size = strs.size();
+        vector<pair<int,int>> counts;
+        for(string &s : strs) counts.push_back(zeroes_ones(s));
+
+        memo = vector<vector<vector<int>>>(size, vector<vector<int>>(m + 1, vector<int>(n + 1, -1)));
+
+        return dfs(counts, 0, m, n);
+    }
+};
